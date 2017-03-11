@@ -16,39 +16,38 @@ call_in_stack 就是用来解决上述问题的，他允许你用一个新的堆
 
 Examples:
 
-
 char buf[12*1024];
 
 void let_us_call_in_stack(){
 
  int x = 5;
 
- call_in_stack(buf, &printf, "%d%d%p%f%d%s\n", 1, x, buf, 3.0, x++, "Hello world!");
+` call_in_stack(buf, &printf, "%d%d%p%f%d%s\n", 1, x, buf, 3.0, x++, "Hello world!");`
 
- //printf will run using buf as stack.
+ **//printf will run using buf as stack.**
 
 
  char* new_buf = new char[12*1024];
 
- call_in_stack(new_buf, 12*1024, &printf, "%d%d%p%f%d%s\n", 1, x, buf, 3.0, ++x, "Hello world!");
+` call_in_stack(new_buf, 12*1024, &printf, "%d%d%p%f%d%s\n", 1, x, buf, 3.0, ++x, "Hello world!");`
 
  delete []new_buf;
 
- //printf will run using new_buf as stack. 
+** //printf will run using new_buf as stack. **
 
 
- call_in_stack(12*1024, &printf, "%d%d%p%f%d%s\n", 1, x, buf, 3.0, ++x, "Hello world!");
+` call_in_stack(12*1024, &printf, "%d%d%p%f%d%s\n", 1, x, buf, 3.0, ++x, "Hello world!");`
 
- //printf will run using auto allocated 12*1024 KB memory as stack. 
+** //printf will run using auto allocated 12*1024 KB memory as stack. **
 
 
- //call_in_stack may calls a function A that call_in_stack function B while both call_in_stack calling use same global array as stack. This is dangerous!
+_ //call_in_stack may calls a function A that also call_in_stack function B while both call_in_stack calling use same global array as stack. This is dangerous!_
 
- call_in_stack_safe(buf, &printf, "%d%d%p%f%d%s\n", 1, x, buf, 3.0, ++x, "Hello world!");
+` call_in_stack_safe(buf, &printf, "%d%d%p%f%d%s\n", 1, x, buf, 3.0, ++x, "Hello world!");`
 
- //If let_us_call_in_stack does not run using buf as stack, printf will run using buf as stack, or else  printf will run in the stack of let_us_call_in_stack.
+** //If let_us_call_in_stack does not run using buf as stack, printf will run using buf as stack, or else  printf will run in the stack of let_us_call_in_stack.**
 
- //call_in_stack_safe will check whether the caller and the callee function use the same stack, which is useful in nested using same stack.
+ **//call_in_stack_safe will check whether the caller and the callee function use the same stack, which is useful in nested using same stack.**
 
 }
 
