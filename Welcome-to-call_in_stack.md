@@ -59,7 +59,7 @@ void let_us_call_in_stack(){
 
 **要点：**
 
-1.call_in_stack 目前只支持在x86和x64上使用g++编译器，clang和intel编译器也可能是支持的，但是我缺乏必要的测试设施。热烈欢迎你们的帮助。
+1.call_in_stack 目前只支持在x86和x64上使用g++编译器，clang和intel编译器也可能是支持的，但是我缺乏必要的测试设施。热烈欢迎你们的帮助!
 
 2.call_in_stack是类型安全的。
 
@@ -78,11 +78,14 @@ call_in_stack can call a function f in a new stack unless:
 
 2. f is called with no more than 10 arguments, either f is declared with fixed or not fixed number of arguments.
 
-3. you need to point out the template argument of f if it is a template function.
+3. You need to point out the template argument of f, if it is a template function.
 
-4. the return type of f is either basic_type or void.
+4. If f has "function overloading", you should use a function pointer p with proper type to point at f, then use call_in_stack with p instead of the function name of f; or cast f to the type explicitly. For example, 
+`double (*plog)( double ) = &log;call_in_stack(4*1024, plog, 2.0);call_in_stack((double (*)( float ))(&log), 2.0)`
 
-5. f throws C++ exception will leads to undefined behaviors. Because stack unwind will not work properly. You can use a function F wrapping f to catch exception and do not re-throw. Then call_in_stack should call F instead of f.
+5. The return type of f is either basic_type or void.
+
+6. f throws C++ exception will leads to undefined behaviors. Because stack unwind will not work properly. You can use a function F wrapping f to catch exception and do not re-throw. Then use call_in_stack with F instead of f.
 
 **使用限制**
 
@@ -96,6 +99,9 @@ call_in_stack 可以在一个新的栈调用一个函数f, 只要能满足以下
 
 3. 如果f是一个模版函数，你需要显示指定模版参数。
 
-4. f 的返回类型需要是基本类型或者void。
+4. 如果f有被函数重载，那你需要用一个有合适类型的函数指针p指向f,然后call_in_stack去调用p;或者直接对f做类型转换。例如
+`double (*plog)( double ) = &log;call_in_stack(4*1024, plog, 2.0);call_in_stack((double (*)( float ))(&log), 2.0)`
 
-5. f 如果抛出异常会导致未定义行为。因为堆栈回卷不能正确的工作。你可以定义一个包装函数F把f包起来捕获异常并且不让异常被重新抛出。此时call_in_stack就应该调用F而不是f了。
+5. f 的返回类型需要是基本类型或者void。
+
+6. f 如果抛出异常会导致未定义行为。因为堆栈回卷不能正确的工作。你可以定义一个包装函数F把f包起来捕获异常并且不让异常被重新抛出。此时call_in_stack就应该调用F而不是f了。
