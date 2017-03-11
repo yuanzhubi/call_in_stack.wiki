@@ -84,7 +84,8 @@ call_in_stack can call a function f in a new stack unless:
 
 5. f throws C++ exception will leads to undefined behaviors. Because stack unwind will not work properly. You can use a function F wrapping f to catch exception and do not re-throw. Then call_in_stack should call F instead of f.
 
-**使用要点**
+**使用限制**
+
 我们定义：有符号或者无符号的整数类型char, wchar_t, short, int, long, long long; 浮点数类型float, double, long double; 任何指针或者引用类型;任何前述类型的const 或者volatile类型  统称为“基本类型”。
 
 call_in_stack 可以在一个新的栈调用一个函数f, 只要能满足以下条件：
