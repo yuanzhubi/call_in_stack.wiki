@@ -61,11 +61,16 @@ void let_us_call_in_stack(){
 
 2.call_in_stack is type safe.
 
+3.Time cost: the arguments are passed by stack-copying, will be copying to the new stack. There are no more than 6 extra instruction cost in calling and returning.
+
+
 **要点：**
 
 1.call_in_stack 目前只支持在x86和x64 的 sysv abi 上使用g++编译器编译，clang和intel编译器也可能是支持的，但是我缺乏必要的测试设施。热烈欢迎你们的帮助!
 
 2.call_in_stack是类型安全的。
+
+3.时间开销：通过栈拷贝的传参，会拷贝到新的堆栈。除此之外从调用到返回只有不超过6条指令的额外开销。
 
 **Usage limit:**
 
