@@ -33,31 +33,68 @@ void let_us_call_in_stack(){
 
  delete []new_buf;
 
-** //printf will run using new_buf as stack. **
+**//printf will run using new_buf as stack.**
 
 
 ` call_in_stack(12*1024, &printf, "%d%d%p%f%d%s\n", 1, x, buf, 3.0, ++x, "Hello world!");`
 
-** //printf will run using auto allocated 12*1024 KB memory as stack. **
+ **//printf will run using auto allocated 12*1024 KB memory as stack.**
 
 
-_ //call_in_stack may calls a function A that also call_in_stack function B while both call_in_stack calling use same global array as stack. This is dangerous!_
+ _//call_in_stack may calls a function A that also call_in_stack function B while both call_in_stack calling use same global array as stack. This is dangerous!_
 
 ` call_in_stack_safe(buf, &printf, "%d%d%p%f%d%s\n", 1, x, buf, 3.0, ++x, "Hello world!");`
 
-** //If let_us_call_in_stack does not run using buf as stack, printf will run using buf as stack, or else  printf will run in the stack of let_us_call_in_stack.**
+ **//If let_us_call_in_stack does not run using buf as stack, printf will run using buf as stack, or else  printf will run in the stack of let_us_call_in_stack.**
 
  **//call_in_stack_safe will check whether the caller and the callee function use the same stack, which is useful in nested using same stack.**
 
 }
 
-Tips:
-call_in_stack now only supports x86 & x64 in linux with GCC compiler(CLANG or INTEL compiler may be also supported, but I do not test it for lacking utility. Warmly welcome for your help!).
+**Tips:**
+
+1.call_in_stack now only supports x86 & x64 in linux with g++ compiler(CLANG or INTEL c++ compiler may be also supported, but I do not test it for lacking utility. Warmly welcome for your help!).
+
+2.call_in_stack is type safe.
+
+**要点：**
+
+1.call_in_stack 目前只支持在x86和x64上使用g++编译器，clang和intel编译器也可能是支持的，但是我缺乏必要的测试设施。热烈欢迎你们的帮助。
+
+2.call_in_stack是类型安全的。
+
+**Usage limit:**
 
 We define: 
 the signed or unsigned integer type char, wchar_t, short, int, long, long long; 
 float number type float, double, long double; 
 pointer or C++ reference of any type; 
-const or volatile modified type of all above type;
-are "basic type"
+const or volatile modified type of all previous type;
+are "basic_type".
 
+call_in_stack can call a function f in a new stack unless:
+
+1. f is declared with all of its arguments in basic_type, either f is declared with fixed or not fixed number of arguments.
+
+2. f is called with no more than 10 arguments, either f is declared with fixed or not fixed number of arguments.
+
+3. you need to point out the template argument of f if it is a template function.
+
+4. the return type of f is either basic_type or void.
+
+5. f throws C++ exception will leads to undefined behaviors. Because stack unwind will not work properly. You can use a function F wrapping f to catch exception and do not re-throw. Then call_in_stack should call F instead of f.
+
+**使用要点**
+我们定义：有符号或者无符号的整数类型char, wchar_t, short, int, long, long long; 浮点数类型float, double, long double; 任何指针或者引用类型;任何前述类型的const 或者volatile类型  统称为“基本类型”。
+
+call_in_stack 可以在一个新的栈调用一个函数f, 只要能满足以下条件：
+
+1. f 被声明为只拥有基本类型参数，不管他拥有定长或者变长参数列表。
+
+2. f 被调用时只有不超过10个基本类型参数，不管他拥有定长或者变长参数列表。
+
+3. 如果f是一个模版函数，你需要显示指定模版参数。
+
+4. f 的返回类型需要是基本类型或者void。
+
+5. f 如果抛出异常会导致未定义行为。因为堆栈回卷不能正确的工作。你可以定义一个包装函数F把f包起来捕获异常并且不让异常被重新抛出。此时call_in_stack就应该调用F而不是f了。
