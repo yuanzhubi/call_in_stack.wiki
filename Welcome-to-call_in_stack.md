@@ -41,6 +41,10 @@ void let_us_call_in_stack(){
  **//printf will run using auto allocated 12*1024 KB memory as stack.**
 
 
+` call_in_stack(&printf, "%d%d%p%f%d%s\n", 1, x, buf, 3.0, ++x, "Hello world!");`
+
+ **//printf will run using auto allocated default 32*1024 KB memory as stack.**
+
  _//call_in_stack may calls a function A that also call_in_stack function B while both call_in_stack calling use same global array as stack. This is dangerous!_
 
 ` call_in_stack_safe(buf, &printf, "%d%d%p%f%d%s\n", 1, x, buf, 3.0, ++x, "Hello world!");`
@@ -81,7 +85,7 @@ call_in_stack can call a function f in a new stack unless:
 3. You need to point out the template argument of f, if it is a template function.
 
 4. If f has "function overloading", you should use a function pointer p with proper type to point at f, then use call_in_stack with p instead of the function name of f; or cast f to the type explicitly. For example, 
-`double (*plog)( double ) = &log;call_in_stack(4*1024, plog, 2.0);call_in_stack((double (*)( float ))(&log), 2.0)`
+`#include "cmath" double (*plog)( double ) = &log;call_in_stack(4*1024, plog, 2.0);call_in_stack((float (*)( float ))(&log), 2.0);`
 
 5. The return type of f is either basic_type or void.
 
@@ -100,7 +104,7 @@ call_in_stack 可以在一个新的栈调用一个函数f, 只要能满足以下
 3. 如果f是一个模版函数，你需要显示指定模版参数。
 
 4. 如果f有被函数重载，那你需要用一个有合适类型的函数指针p指向f,然后call_in_stack去调用p;或者直接对f做类型转换。例如
-`double (*plog)( double ) = &log;call_in_stack(4*1024, plog, 2.0);call_in_stack((double (*)( float ))(&log), 2.0)`
+`#include "cmath" double (*plog)( double ) = &log;call_in_stack(4*1024, plog, 2.0);call_in_stack((float (*)( float ))(&log), 2.0);`
 
 5. f 的返回类型需要是基本类型或者void。
 
