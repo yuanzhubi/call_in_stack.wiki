@@ -31,9 +31,9 @@ void let_us_call_in_stack(){
 
 ` call_in_stack(new_buf, 12*1024, &printf, "%d%d%p%f%d%s\n", 1, x, buf, 3.0, ++x, "Hello world!");`
 
- delete []new_buf;
-
 **//printf will run using new_buf as stack.**
+
+ delete []new_buf;
 
 
 ` call_in_stack(12*1024, &printf, "%d%d%p%f%d%s\n", 1, x, buf, 3.0, ++x, "Hello world!");`
