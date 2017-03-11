@@ -61,7 +61,7 @@ void let_us_call_in_stack(){
 
 2.call_in_stack is type safe.
 
-3.Time cost: the arguments are passed by stack-copying, will be copying to the new stack. There are no more than 6 extra instruction cost in calling and returning.
+3.Time cost: the arguments are passed by stack-copying will be copying to the new stack and the arguments passed by register will not need to be copied again. There are no more than 6 extra instruction cost in calling and returning.
 
 
 **要点：**
@@ -70,7 +70,7 @@ void let_us_call_in_stack(){
 
 2.call_in_stack是类型安全的。
 
-3.时间开销：通过栈拷贝的传参，会拷贝到新的堆栈。除此之外从调用到返回只有不超过6条指令的额外开销。
+3.时间开销：通过栈拷贝的传参，会拷贝到新的堆栈。使用寄存器传递的参数不会重新拷贝。除此之外从调用到返回只有不超过6条指令的额外开销。
 
 **Usage limit:**
 
