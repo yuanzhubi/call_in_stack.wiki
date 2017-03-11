@@ -10,9 +10,9 @@ Sometimes, the most expensive stack cost only happens in some rare case, for exa
 
 有时候，特别消耗堆栈的一般都是一些稀有场景，例如，错误处理。所以我们不得不总是为了预备处理一些不太容易发生的情况而浪费内存。还有一种情况是递归函数(例如快速排序算法)。它需要消耗的堆栈数量是一个变量（对一个n长数组执行快排最坏的时候消耗O(n)栈内存），但是我们可能在协程执行前无法知道这个变量的值（例如你需要parse一个用户输入的json并排序输出）, 所以我们不得不按它可能出现的最大值去准备堆栈。
 
-call_in_stack is aimed at above problems. It enables you calling a function in a new stack and cost only O(1) stack of the caller. The new stack can be any writable memory, either global array or local array in stack of main function or result of new/malloc with variable size. **It enables delaying the stack allocation for accurate allocation. It also enable "sharing stack" with no cost between coroutines  for functions that never switch coroutine.**
+call_in_stack is aimed at above problems. It enables you calling a function in a new stack and cost only O(1) stack of the caller. The new stack can be any writable memory, either global array or local array in stack of main function or result of new/malloc with variable size. **It enables delaying the stack allocation for accurate allocation. For functions never switching coroutine, it also enable "sharing stack" with no cost between every coroutine via global array .**
 
-call_in_stack 就是用来解决上述问题的，他允许你用一个新的堆栈来调用一个函数，只需消耗调用者O(1)的堆栈。这个新堆栈可以是任何一块可写的内存，可能是一个全局数组或main函数堆栈下的局部数组，也可能是new或malloc的分配的运行时变长空间。**它通过允许延迟堆栈分配来实现精确的堆栈分配。它还允许无成本的在协程间“共享栈”，只要在栈上执行的函数不会发生协程切换**
+call_in_stack 就是用来解决上述问题的，他允许你用一个新的堆栈来调用一个函数，只需消耗调用者O(1)的堆栈。这个新堆栈可以是任何一块可写的内存，可能是一个全局数组或main函数堆栈下的局部数组，也可能是new或malloc的分配的运行时变长空间。**它通过允许延迟堆栈分配来实现精确的堆栈分配。它还允许无成本的在所有协程间通过全局数组“共享栈”，只要在栈上执行的函数不会发生协程切换**
 
 Examples:
 
