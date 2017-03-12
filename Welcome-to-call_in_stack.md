@@ -86,7 +86,7 @@ are "basic_type".
 
 call_in_stack can call a function f in a new stack unless:
 
-1. f is declared with all of its arguments in basic_type, either f is declared with fixed or not fixed number of arguments.
+1. f is declared with all of its arguments in basic_type, either f is declared with fixed or not fixed number of arguments; if f is declared with variable arguments list, it must has at least one “named” argument(like the first arguments of printf) before the list!
 
 2. f is called with no more than 10 arguments, either f is declared with fixed or not fixed number of arguments.
 
@@ -94,7 +94,7 @@ call_in_stack can call a function f in a new stack unless:
 
 4. The return type of f is either basic_type or void.
 
-5. f throws C++ exception will leads to undefined behaviors. Because stack unwind will not work properly. You can use a function F wrapping f to catch exception and do not re-throw. Then use call_in_stack with F instead of f.
+5. f throws C++ exception will leads to undefined behaviors. Because stack unwind will not work properly. You can use a function F wrapping f to catch exception and do not re-throw. Then use call_in_stack with F instead of f. std::exception_ptr/std::rethrow_exception will be used for c++11 compiler in plan to solve this inconvenience, with particular new interface.
 
 6. If f has "function overloading", you should use a function pointer p with proper type to point at f, then use call_in_stack with p instead of the function name of f; or cast f to the type explicitly. For example, 
 
@@ -114,7 +114,7 @@ call_in_stack can call a function f in a new stack unless:
 
 call_in_stack 可以在一个新的栈调用一个函数f, 只要能满足以下条件：
 
-1. f 被声明为只拥有基本类型参数，不管他拥有定长或者变长参数列表。
+1. f 被声明为只拥有基本类型参数，不管他拥有定长或者变长参数列表。如果f拥有变长参数列表，那么在列表前面至少有一个“具名”参数(如同printf的第一个参数)！
 
 2. f 被调用时只有不超过10个参数，不管他拥有定长或者变长参数列表。
 
@@ -122,7 +122,7 @@ call_in_stack 可以在一个新的栈调用一个函数f, 只要能满足以下
 
 4. f 的返回类型需要是基本类型或者void。
 
-5. f 如果抛出异常会导致未定义行为。因为堆栈回卷不能正确的工作。你可以定义一个包装函数F把f包起来捕获异常并且不让异常被重新抛出。此时call_in_stack就应该调用F而不是f了。
+5. f 如果抛出异常会导致未定义行为。因为堆栈回卷不能正确的工作。你可以定义一个包装函数F把f包起来捕获异常并且不让异常被重新抛出。此时call_in_stack就应该调用F而不是f了。有计划为支持C++11的编译器提供新接口，通过使用std::exception_ptr/std::rethrow_exception来解决这个不便。
 
 6. 如果f有被函数重载，那你需要用一个有合适类型的函数指针p指向f, 然后call_in_stack去调用p; 或者直接对f做类型转换。例如
 
