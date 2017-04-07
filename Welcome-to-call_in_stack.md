@@ -43,7 +43,7 @@ void let_us_call_in_stack(){
 
 ` call_in_stack(&printf, "%d%d%p%f%d%s\n", 1, x, buf, 3.0, ++x, "Hello world!");`
 
- **//printf will run using auto allocated default 32*1024 KB memory as stack.**
+ **//printf will run using auto allocated default 16*1024 KB memory as stack.**
 
  _//call_in_stack may calls a function A that also call_in_stack function B while both call_in_stack calling use same global array as stack. This is dangerous!_
 
