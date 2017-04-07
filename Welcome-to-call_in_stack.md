@@ -80,7 +80,7 @@ void let_us_call_in_stack(){
 We define: 
 the signed or unsigned integer type char, wchar_t, short, int, long, long long; 
 float number type float, double, long double; 
-pointer or C++ reference or C++ right value reference of any type, excepting pointers to non-static member functions or class data; 
+pointer or C++ reference or C++ right value reference(enabled by defining ENABLE_RIGHT_VALUE_REFERENCE macro) of any type, excepting pointers to non-static member functions or class data; 
 const or volatile modified type of all previous type;
 are **"basic_type"**.
 
@@ -95,8 +95,9 @@ call_in_stack can call a function f in a new stack unless:
 4. The return type of f is either basic_type or void.
 
 5. f throws C++ exception will leads to undefined behaviors. Because stack unwind will not work properly. You can use a function F wrapping f to catch exception and do not re-throw. Then use call_in_stack with F instead of f. std::exception_ptr/std::rethrow_exception will be used for c++11 compiler in plan to solve this inconvenience, with particular new interface.
+6. If you want to use right value reference, define ENABLE_RIGHT_VALUE_REFERENCE macro
 
-6. If f has "function overloading", you should use a function pointer p with proper type to point at f, then use call_in_stack with p instead of the function name of f; or cast f to the type explicitly. For example, 
+7. If f has "function overloading", you should use a function pointer p with proper type to point at f, then use call_in_stack with p instead of the function name of f; or cast f to the type explicitly. For example, 
 
 `#include "cmath" `
 
@@ -110,7 +111,7 @@ call_in_stack can call a function f in a new stack unless:
 
 **使用限制**
 
-我们把：有符号或者无符号的整数类型char, wchar_t, short, int, long, long long; 浮点数类型float, double, long double; 任何指针(除了非静态类成员函数指针或者非静态类成员变量指针)或者引用类型或者右值引用类型;任何前述类型的const或者volatile修饰类型， 统称为**“基本类型”**。
+我们把：有符号或者无符号的整数类型char, wchar_t, short, int, long, long long; 浮点数类型float, double, long double; 任何指针(除了非静态类成员函数指针或者非静态类成员变量指针)或者引用类型或者右值引用(可以通过定义ENABLE_RIGHT_VALUE_REFERENCE宏来启用)类型;任何前述类型的const或者volatile修饰类型， 统称为**“基本类型”**。
 
 call_in_stack 可以在一个新的栈调用一个函数f, 只要能满足以下条件：
 
@@ -123,8 +124,8 @@ call_in_stack 可以在一个新的栈调用一个函数f, 只要能满足以下
 4. f 的返回类型需要是基本类型或者void。
 
 5. f 如果抛出异常会导致未定义行为。因为堆栈回卷不能正确的工作。你可以定义一个包装函数F把f包起来捕获异常并且不让异常被重新抛出。此时call_in_stack就应该调用F而不是f了。有计划为支持C++11的编译器提供新接口，通过使用std::exception_ptr/std::rethrow_exception来解决这个不便。
-
-6. 如果f有被函数重载，那你需要用一个有合适类型的函数指针p指向f, 然后call_in_stack去调用p; 或者直接对f做类型转换。例如
+6. 如果需要使用右值，请define ENABLE_RIGHT_VALUE_REFERENCE宏。
+7. 如果f有被函数重载，那你需要用一个有合适类型的函数指针p指向f, 然后call_in_stack去调用p; 或者直接对f做类型转换。例如
 
 `#include "cmath" `
 
