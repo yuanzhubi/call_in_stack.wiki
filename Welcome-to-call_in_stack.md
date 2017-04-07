@@ -2,9 +2,9 @@ Coroutines programming is now widely used now in network programming. It reduces
 
 协程编程现在已经在网络编程中广泛使用。它减少了非阻塞io多路复用的难度。有栈协程能让你用有阻塞服务器网络服务器的语法去写一个无阻塞网络服务器。可以去看看[libgo](https://github.com/yyzybb537/libgo),[libco](https://github.com/Tencent/libco)。
 
-But the stack of a stackful coroutine must pre-allocated before its running. **For safety, it is usually a large number of memory(usually 64KB-128KB? To print/cout a long double number costs above 6KB stack in glibc of x64 platform). It lows downs the maximum number of coroutines.**
+But the stack of a stackful coroutine must pre-allocated before its running. **For safety, it is usually a large number of memory(usually 64KB-128KB? To print/cout a long double number costs above 4KB stack in glibc of x64 platform). It lows downs the maximum number of coroutines.**
 
-但是我们必须为一个有栈协程在他执行之前分配好堆栈。为了安全，这个堆栈得是一大块内存（一般64KB到128KB？要知道在x64 glibc里，print或者cout一个long double浮点数会消耗超过6KB栈）。这降低了可创建的协程的最大数量、
+但是我们必须为一个有栈协程在他执行之前分配好堆栈。为了安全，这个堆栈得是一大块内存（一般64KB到128KB？要知道在x64 glibc里，printf或者cout一个long double浮点数，调用过程堆栈消耗最多可超过4KB栈）。这降低了可创建的协程的最大数量。
 
 Sometimes, the most expensive stack cost only happens in some rare case, for example, error dealings. So we must always waste memory to prepare for some unusual case. Another case is recursive function (for example, quick sort algorithm). The size of stack it costs is a variable(The worst case of quick sort of a n-length array is O(n)), but we may not know the variable before the coroutine running，so we have to prepare stack for its maximum value.
 
