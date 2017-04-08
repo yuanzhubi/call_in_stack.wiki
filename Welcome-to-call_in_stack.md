@@ -61,7 +61,7 @@ void let_us_call_in_stack(){
 
  **//call_in_stack for functor object!**
 
-`  call_in_stack(printf, "%d\n", call_in_stack(from_functor([=](int arg){printf("%s\n", a.c_str());return arg;}),2)) ;`
+`  call_in_stack_safe(buf, printf, "%d\n", call_in_stack_safe(buf, from_functor([=](int arg){printf("%s\n", a.c_str()); return arg;}),2)) ;`
 
  **//call_in_stack for lambda object!**
 
