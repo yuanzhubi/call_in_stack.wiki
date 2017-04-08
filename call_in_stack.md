@@ -53,11 +53,23 @@ void let_us_call_in_stack(){
 
  **//call_in_stack_safe will check whether the caller and the callee function use the same stack, which is useful in nested using same stack.**
 
+` std::string a("Hello world"); call_in_stack(printf, "%s\n",call_in_stack(from_member_fun(a,c_str))) ;`
+
+ **//call_in_stack for member function c_str of std::string!**
+
+` struct functor{int operator()(int a){return a;}}b; call_in_stack(printf, "%d\n",call_in_stack(from_functor(b),3));`
+
+ **//call_in_stack for functor object!**
+
+`  call_in_stack(printf, "%d\n",call_in_stack(from_functor([](int arg){return arg;}),2)) ;`
+
+ **//call_in_stack for lambda object!**
+
 }
 
 **Tips:**
 
-1.call_in_stack now only supports x86 & x64 in sysv abi (including operating system: Linux, Mac)with g++ compiler(CLANG or INTEL c++ compiler may be also supported, but I do not test it for lacking utility. Warmly welcome for your help!).
+1.call_in_stack now only supports x86 & x64 in sysv abi (including operating system: Linux, Mac) with g++ compiler(CLANG or INTEL c++ compiler may be also supported, but I do not test it for lacking utility. Warmly welcome for your help!).
 
 2.call_in_stack is type safe.
 
@@ -90,14 +102,19 @@ call_in_stack can call a function f in a new stack unless:
 
 2. f is called with no more than 10 arguments, either f is declared with fixed or not fixed number of arguments.
 
-3. You need to point out the template argument of f, if it is a template function.
+3. The return type of f is either basic_type or void.
 
-4. The return type of f is either basic_type or void.
+4.1. For class member function，from_member_fun(obj, member_function_name) returns a function pointer via a class object and the name of class member function. The restrict of arguments and return value of the member_function_name are as same as of f mentioned previous. But only 9 arguments are accepted (obj itself is an argument) and variable arguments list is forbidden. obj is passed by value so member_function_name can be a virtual function.
 
-5. f throws C++ exception will leads to undefined behaviors. Because stack unwind will not work properly. You can use a function F wrapping f to catch exception and do not re-throw. Then use call_in_stack with F instead of f. std::exception_ptr/std::rethrow_exception will be used for c++11 compiler in plan to solve this inconvenience, with particular new interface.
-6. If you want to use right value reference, define ENABLE_RIGHT_VALUE_REFERENCE macro
+4.2. For function object or lambda object，from_functor(obj) returns a function pointer via a class object. The restrict of arguments and return value of the operator() are as same as of f mentioned previous. But only 9 arguments are accepted (obj itself is an argument) and variable arguments list is forbidden. The function object can has data member of non-basic_type and lambda object can capture non-basic_type by copy as well.
 
-7. If f has "function overloading", you should use a function pointer p with proper type to point at f, then use call_in_stack with p instead of the function name of f; or cast f to the type explicitly. For example, 
+5. You need to point out the template argument of f, if it is a template function. Template member function is not supported in call_in_stack.
+
+6. f throws C++ exception will leads to undefined behaviors. Because stack unwind will not work properly. You can use a function F wrapping f to catch exception and do not re-throw. Then use call_in_stack with F instead of f. std::exception_ptr/std::rethrow_exception will be used for c++11 compiler in plan(but low priority) to solve this inconvenience, with particular new interface.
+
+7. If you want to use right value reference, define ENABLE_RIGHT_VALUE_REFERENCE macro
+
+8. If f has "function overloading", you should use a function pointer p with proper type to point at f, then use call_in_stack with p instead of the function name of f; or cast f to the type explicitly. **It is not supported for overloaded member function or operator() of function object using in from_member_fun or from_functor.** For example, 
 
 `#include "cmath" `
 
@@ -111,7 +128,7 @@ call_in_stack can call a function f in a new stack unless:
 
 **使用限制**
 
-我们把：有符号或者无符号的整数类型char, wchar_t, short, int, long, long long; 浮点数类型float, double, long double; 任何指针(除了非静态类成员函数指针或者非静态类成员变量指针)或者引用类型或者右值引用(可以通过定义ENABLE_RIGHT_VALUE_REFERENCE宏来启用)类型;任何前述类型的const或者volatile修饰类型， 统称为“基本类型”。
+我们把：有符号或者无符号的整数类型char, wchar_t, short, int, long, long long; 浮点数类型float, double, long double; 任何指针(除了非静态类成员函数指针或者非静态类成员变量指针)或者引用类型或者右值引用(可以通过定义ENABLE_RIGHT_VALUE_REFERENCE宏来启用)类型;任何前述类型的const或者volatile修饰类型， 统称为**"基本类型"**。
 
 call_in_stack 可以在一个新的栈调用一个函数f, 只要能满足以下条件：
 
@@ -119,13 +136,19 @@ call_in_stack 可以在一个新的栈调用一个函数f, 只要能满足以下
 
 2. f 被调用时只有不超过10个参数，不管他拥有定长或者变长参数列表。
 
-3. 如果f是一个模版函数，你需要显示指定模版参数。
+3. f 的返回类型需要是基本类型或者void。
 
-4. f 的返回类型需要是基本类型或者void。
+4.1. 对于类成员函数，from_member_fun(obj, member_function_name)可以通过传入的对象和成员函数名字产生一个可以用于call_in_stack的函数指针。这里的成员函数的参数和返回值的约束和前述的f相同，但是只能使用最多9个参数了（传入的对象自己占用了一个参数位置），而且不能使用变长参数列表。obj是传引用的，所以支持成员函数是虚函数。
 
-5. f 如果抛出异常会导致未定义行为。因为堆栈回卷不能正确的工作。你可以定义一个包装函数F把f包起来捕获异常并且不让异常被重新抛出。此时call_in_stack就应该调用F而不是f了。有计划为支持C++11的编译器提供新接口，通过使用std::exception_ptr/std::rethrow_exception来解决这个不便。
-6. 如果需要使用右值，请define ENABLE_RIGHT_VALUE_REFERENCE宏。
-7. 如果f有被函数重载，那你需要用一个有合适类型的函数指针p指向f, 然后call_in_stack去调用p; 或者直接对f做类型转换。例如
+4.2. 对于函数对象或者lambda对象，from_functor(obj)可以通过传入的对象产生一个可以用于call_in_stack的函数指针。这里的函数对象operator()操作符的参数和返回值的约束同和前述的f相同，但是只能使用最多9个参数了（传入的对象自己占用了一个参数位置），而且不能使用变长参数列表。函数对象可以持有非基本类型数据成员，同理lambda也允许按拷贝捕获非基本类型数据。
+
+5. 如果f是一个模版函数，你需要显示指定模版参数。成员函数模版在call_in_stack是不支持的。
+
+6. f 如果抛出异常会导致未定义行为。因为堆栈回卷不能正确的工作。你可以定义一个包装函数F把f包起来捕获异常并且不让异常被重新抛出。此时call_in_stack就应该调用F而不是f了。有计划为支持C++11的编译器提供新接口，通过使用std::exception_ptr/std::rethrow_exception来解决这个不便（本任务优先级较低）。
+
+7. 如果需要使用右值，请define ENABLE_RIGHT_VALUE_REFERENCE宏。
+
+8. 如果f有被函数重载，那你需要用一个有合适类型的函数指针p指向f, 然后call_in_stack去调用p; 或者直接对f做类型转换。**用于from_member_fun 或者from_functor的成员函数或者函数对象完全不支持函数重载（例如std::string::at）。**例如
 
 `#include "cmath" `
 
