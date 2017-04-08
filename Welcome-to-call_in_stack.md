@@ -92,7 +92,7 @@ void let_us_call_in_stack(){
 We define: 
 the signed or unsigned integer type char, wchar_t, short, int, long, long long; 
 float number type float, double, long double; 
-pointer or C++ reference or C++ right value reference(enabled by defining ENABLE_RIGHT_VALUE_REFERENCE macro) of any type, excepting pointers to non-static member functions or class data; 
+pointer or C++ reference or C++ right value reference(enabled by defining ENABLE_RIGHT_VALUE_REFERENCE macro) of any type, excepting pointers or reference to non-static member functions or class data; 
 const or volatile modified type of all previous type;
 are **"basic_type"**.
 
@@ -128,7 +128,7 @@ call_in_stack can call a function f in a new stack unless:
 
 **使用限制**
 
-我们把：有符号或者无符号的整数类型char, wchar_t, short, int, long, long long; 浮点数类型float, double, long double; 任何指针(除了非静态类成员函数指针或者非静态类成员变量指针)或者引用类型或者右值引用(可以通过定义ENABLE_RIGHT_VALUE_REFERENCE宏来启用)类型;任何前述类型的const或者volatile修饰类型， 统称为**"基本类型"**。
+我们把：有符号或者无符号的整数类型char, wchar_t, short, int, long, long long; 浮点数类型float, double, long double; 任何指针(除了非静态类成员函数或者非静态类成员变量，的指针和引用)或者引用类型或者右值引用(可以通过定义ENABLE_RIGHT_VALUE_REFERENCE宏来启用)类型;任何前述类型的const或者volatile修饰类型， 统称为**"基本类型"**。
 
 call_in_stack 可以在一个新的栈调用一个函数f, 只要能满足以下条件：
 
