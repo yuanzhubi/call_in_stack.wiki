@@ -61,7 +61,7 @@ void let_us_call_in_stack(){
 
  **//call_in_stack for functor object!**
 
-`  call_in_stack(printf, "%d\n", call_in_stack(from_functor([](int arg){return arg;}),2)) ;`
+`  call_in_stack(printf, "%d\n", call_in_stack(from_functor([=](int arg){printf("%s\n", a.c_str());return arg;}),2)) ;`
 
  **//call_in_stack for lambda object!**
 
@@ -128,7 +128,7 @@ call_in_stack can call a function f in a new stack unless:
 
 **使用限制**
 
-我们把：有符号或者无符号的整数类型char, wchar_t, short, int, long, long long; 浮点数类型float, double, long double; 任何指针(除了非静态类成员函数或者非静态类成员变量，的指针和引用)或者引用类型或者右值引用(可以通过定义ENABLE_RIGHT_VALUE_REFERENCE宏来启用)类型;任何前述类型的const或者volatile修饰类型， 统称为**"基本类型"**。
+我们把：有符号或者无符号的整数类型char, wchar_t, short, int, long, long long; 浮点数类型float, double, long double; 任何指针(除了非静态类成员函数或者非静态类成员变量，的指针和引用)或者引用类型或者右值引用(可以通过定义ENABLE_RIGHT_VALUE_REFERENCE宏来启用)类型;任何前述类型的const或者volatile修饰类型， 统称为**基本类型**。
 
 call_in_stack 可以在一个新的栈调用一个函数f, 只要能满足以下条件：
 
@@ -138,9 +138,9 @@ call_in_stack 可以在一个新的栈调用一个函数f, 只要能满足以下
 
 3. f 的返回类型需要是基本类型或者void。
 
-4.1. 对于类成员函数，from_member_fun(obj, member_function_name)可以通过传入的对象和成员函数名字产生一个可以用于call_in_stack的函数指针。这里的成员函数的参数和返回值的约束和前述的f相同，但是只能使用最多9个参数了（传入的对象自己占用了一个参数位置），而且不能使用变长参数列表。obj是传引用的，所以支持成员函数是虚函数。
+4.1. 对于类成员函数，from_member_fun(obj, member_function_name)可以通过传入的对象和成员函数名字产生一个可以用于call_in_stack的函数指针。这里的成员函数的参数和返回值的约束和前述的f相同，但是只能使用最多9个参数了（传入的对象obj自己占用了一个参数位置），而且不能使用变长参数列表。obj是传引用的，所以支持成员函数是虚函数。
 
-4.2. 对于函数对象或者lambda对象，from_functor(obj)可以通过传入的对象产生一个可以用于call_in_stack的函数指针。这里的函数对象operator()操作符的参数和返回值的约束同和前述的f相同，但是只能使用最多9个参数了（传入的对象自己占用了一个参数位置），而且不能使用变长参数列表。函数对象可以持有非基本类型数据成员，同理lambda也允许按拷贝捕获非基本类型数据。
+4.2. 对于函数对象或者lambda对象，from_functor(obj)可以通过传入的对象产生一个可以用于call_in_stack的函数指针。这里的函数对象operator()操作符的参数和返回值的约束同和前述的f相同，但是只能使用最多9个参数了（传入的对象obj自己占用了一个参数位置），而且不能使用变长参数列表。函数对象可以持有非基本类型数据成员，同理lambda也允许按拷贝捕获非基本类型数据。
 
 5. 如果f是一个模版函数，你需要显示指定模版参数。成员函数模版在call_in_stack是不支持的。
 
