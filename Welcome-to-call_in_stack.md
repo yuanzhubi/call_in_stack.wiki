@@ -57,11 +57,11 @@ void let_us_call_in_stack(){
 
  **//call_in_stack for member function c_str of std::string!**
 
-` struct functor{int operator()(int a){return a;}}b; call_in_stack(printf, "%d\n", call_in_stack(from_functor(b),3));`
+` struct functor{int operator()(int a){return a;}}b; call_in_stack(printf, "%d\n", call_in_stack(from_functor(b,3)));`
 
  **//call_in_stack for functor object!**
 
-`  call_in_stack_safe(buf, printf, "%d\n", call_in_stack_safe(buf, from_functor([=](int arg){printf("%s\n", a.c_str()); return arg;}),2)) ;`
+`  call_in_stack_safe(buf, printf, "%d\n", call_in_stack_safe(buf, from_functor([=](int arg){printf("%s\n", a.c_str()); return arg;},2))) ;`
 
  **//call_in_stack for lambda object!**
 
