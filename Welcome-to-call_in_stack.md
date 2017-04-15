@@ -104,7 +104,9 @@ call_in_stack can call a function f in a new stack unless:
 
 3. The return type of f is either basic_type or void.
 
-4.1. For class member function，from_member_fun(obj, member_function_name) returns a function pointer via a class object and the name of class member function. The restrict of arguments and return value of the member_function_name are as same as of f mentioned previous. But only 9 arguments are accepted (obj itself is an argument) and variable arguments list is forbidden. obj is passed by value so member_function_name can be a virtual function.
+4. For C++ non-static class member function, function object or lambda object, we can use an adapter to wrap them so that we can continue to use call_in_stack. They share the same restrict rule(see 1,2,3) of traditional function and the interface and further restrict are in below:
+
+4.1. For C++ non-static class member function，from_member_fun(obj, member_function_name) returns a function pointer via a class object and the name of class member function. The restrict of arguments and return value of the member_function_name are as same as of f mentioned previous. But only 9 arguments are accepted (obj itself is an argument) and variable arguments list is forbidden. obj is passed by value so member_function_name can be a virtual function.
 
 4.2. For function object or lambda object，from_functor(obj) returns a function pointer via a class object. The restrict of arguments and return value of the operator() are as same as of f mentioned previous. But only 9 arguments are accepted (obj itself is an argument) and variable arguments list is forbidden. The function object can has data member of non-basic_type and lambda object can capture non-basic_type by copy as well.
 
@@ -138,9 +140,11 @@ call_in_stack 可以在一个新的栈调用一个函数f, 只要能满足以下
 
 3. f 的返回类型需要是基本类型或者void。
 
-4.1. 对于类成员函数，from_member_fun(obj, member_function_name)可以通过传入的对象和成员函数名字产生一个可以用于call_in_stack的函数指针。这里的成员函数的参数和返回值的约束和前述的f相同，但是只能使用最多9个参数了（传入的对象obj自己占用了一个参数位置），而且不能使用变长参数列表。obj是传引用的，所以支持成员函数是虚函数。
+4. 对于C++非静态成员函数或者函数对象甚至lambda，我们使用一个小小的适配器对它们进行包装就可以继续使用call_in_stack。当然对于参数和返回值的限制依然适用(见1，2，3)，具体各个场景的用法见下：
 
-4.2. 对于函数对象或者lambda对象，from_functor(obj)可以通过传入的对象产生一个可以用于call_in_stack的函数指针。这里的函数对象operator()操作符的参数和返回值的约束同和前述的f相同，但是只能使用最多9个参数了（传入的对象obj自己占用了一个参数位置），而且不能使用变长参数列表。函数对象可以持有非基本类型数据成员，同理lambda也允许按拷贝捕获非基本类型数据。
+4.1. 对于C++类非静态成员函数，from_member_fun(obj, member_function_name)可以通过传入的对象和成员函数名字产生一个可以用于call_in_stack的函数指针。这里的成员函数的参数和返回值的约束和前述的f相同，但是只能使用最多9个参数了（传入的对象obj自己占用了一个参数位置），而且不能使用变长参数列表。obj是传引用的，所以支持成员函数是虚函数。
+
+4.2. 对于函数对象或者lambda对象，from_functor(obj)可以通过传入的对象产生一个可以用于call_in_stack的函数指针。这里的函数对象operator()操作符的参数和返回值的约束同和前述的f相同，但是只能使用最多9个参数了（传入的对象obj自己占用了一个参数位置），而且不能使用变长参数列表。函数对象可以持有非基本类型数据成员，同理lambda也允许按拷贝或引用或右值引用捕获非基本类型数据。
 
 5. 如果f是一个模版函数，你需要显示指定模版参数。成员函数模版在call_in_stack是不支持的。
 
