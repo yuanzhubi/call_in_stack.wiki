@@ -6,9 +6,9 @@ But the stack of a stackful coroutine must pre-allocated before its running. **F
 
 但是我们必须为一个有栈协程在他执行之前分配好堆栈。为了安全，这个堆栈得是一大块内存（一般64KB到128KB？要知道在x64 glibc里，printf或者cout一个long double浮点数，调用过程堆栈消耗最多可超过4KB栈）。这降低了可创建的协程的最大数量。
 
-Sometimes, the most expensive stack cost only happens in some rare case, for example, error dealings. So we must always waste memory to prepare for some unusual case. Another case is recursive function (for example, quick sort algorithm). The size of stack it costs is a variable(The worst case of quick sort of a n-length array is O(n)), but we may not know the variable before the coroutine running，so we have to prepare stack for its maximum value.
+Sometimes, the most expensive stack cost only happens in some rare case, for example, exception handling and logging. So we must always waste memory to prepare for some unusual case. Another case is recursive function (for example, quick sort algorithm). The size of stack it costs is a variable(The worst case of quick sort of a n-length array is O(n)), but we may not know the variable before the coroutine running，so we have to prepare stack for its maximum value.
 
-有时候，特别消耗堆栈的一般都是一些稀有场景，例如，错误处理。所以我们不得不总是为了预备处理一些不太容易发生的情况而浪费内存。还有一种情况是递归函数(例如快速排序算法)。它需要消耗的堆栈数量是一个变量（对一个n长数组执行快排最坏的时候消耗O(n)栈内存），但是我们可能在协程执行前无法知道这个变量的值（例如你需要parse一个用户输入的json并排序输出）, 所以我们不得不按它可能出现的最大值去准备堆栈。
+有时候，特别消耗堆栈的一般都是一些稀有场景，例如，错误处理往往伴随着记日志。所以我们不得不总是为了预备处理一些不太容易发生的情况而浪费内存。还有一种情况是递归函数(例如快速排序算法)。它需要消耗的堆栈数量是一个变量（对一个n长数组执行快排最坏的时候消耗O(n)栈内存），但是我们可能在协程执行前无法知道这个变量的值（例如你需要parse一个用户输入的json并排序输出）, 所以我们不得不按它可能出现的最大值去准备堆栈。
 
 call_in_stack is aimed at above problems. It enables you calling a function in a new stack and cost only O(1) stack of the caller. The new stack can be any writable memory, either global array or local array in stack of main function or result of new/malloc with variable size. **It enables delaying the stack allocation for accurate allocation. For functions never switching coroutine, it also enables "sharing stack" with no cost between every coroutine（in one thread）, by using a global array for the functions.**
 
@@ -110,7 +110,7 @@ call_in_stack can call a function f in a new stack unless:
 
 4.2. For function object or lambda object，from_functor(obj) returns a function pointer via a class object. The restrict of arguments and return value of the operator() are as same as of f mentioned previous. But only 9 arguments are accepted (obj itself is an argument) and variable arguments list is forbidden. The function object can has data member of non-basic_type and lambda object can capture non-basic_type by copy as well.
 
-5. You need to point out the template argument of f, if it is a template function. Template member function is not supported in call_in_stack.
+5. You need to point out the template argument of f, if it is a template function. Template member function is not supported in call_in_stack. Lambda with auto arguments type (since C++ 14) is not supported as well.
 
 6. f throws C++ exception will leads to undefined behaviors. Because stack unwind will not work properly. You can use a function F wrapping f to catch exception and do not re-throw. Then use call_in_stack with F instead of f. std::exception_ptr/std::rethrow_exception will be used for c++11 compiler in plan(but low priority) to solve this inconvenience, with particular new interface.
 
@@ -146,7 +146,7 @@ call_in_stack 可以在一个新的栈调用一个函数f, 只要能满足以下
 
 4.2. 对于函数对象或者lambda对象，from_functor(obj)可以通过传入的对象产生一个可以用于call_in_stack的函数指针。这里的函数对象operator()操作符的参数和返回值的约束同和前述的f相同，但是只能使用最多9个参数了（传入的对象obj自己占用了一个参数位置），而且不能使用变长参数列表。函数对象可以持有非基本类型数据成员，同理lambda也允许按拷贝或引用或右值引用捕获非基本类型数据。
 
-5. 如果f是一个模版函数，你需要显示指定模版参数。成员函数模版在call_in_stack是不支持的。
+5. 如果f是一个模版函数，你需要显示指定模版参数。成员函数模版在call_in_stack是不支持的。同理有auto参数的lambda（c++14）也是不支持的。
 
 6. f 如果抛出异常会导致未定义行为。因为堆栈回卷不能正确的工作。你可以定义一个包装函数F把f包起来捕获异常并且不让异常被重新抛出。此时call_in_stack就应该调用F而不是f了。有计划为支持C++11的编译器提供新接口，通过使用std::exception_ptr/std::rethrow_exception来解决这个不便（本任务优先级较低）。
 
