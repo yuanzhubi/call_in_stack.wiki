@@ -73,7 +73,7 @@ void let_us_call_in_stack(){
 
 2.call_in_stack is type safe.
 
-3.Time cost: the arguments are passed by stack-copying will be copying to the new stack and the arguments passed by register will not need to be copied again. There are no more than 6 extra instruction cost in calling and returning.
+3.Time cost: the arguments are passed by stack-copying will be copying to the new stack and the arguments passed by register will not need to be copied again. 
 
 4.If you call_in_stack a function that never switches to another coroutine in it, then it can (share to) use a (thread local) global memory as stack! Using call_in_stack_safe if the memory will be nesting used.
 
@@ -83,7 +83,7 @@ void let_us_call_in_stack(){
 
 2.call_in_stack是类型安全的。
 
-3.时间开销：通过栈拷贝的传参，会拷贝到新的堆栈。使用寄存器传递的参数不会重新拷贝。除此之外从调用到返回只有不超过6条指令的额外开销。
+3.时间开销：通过栈拷贝的传参，会拷贝到新的堆栈。使用寄存器传递的参数不会重新拷贝。
 
 4.如果你call_in_stack一个函数，它的函数体内不会发生协程切换，那么他可以（共享）使用一个（线程局部的）全局变量内存作为栈！使用call_in_stack_safe如果这个全局变量内存会被嵌套使用。
 
