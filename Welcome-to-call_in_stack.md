@@ -92,7 +92,7 @@ void let_us_call_in_stack(){
 We define: 
 the signed or unsigned integer type char, wchar_t, short, int, long, long long; 
 float number type float, double, long double; 
-pointer or C++ reference or C++ right value reference(enabled by defining ENABLE_RIGHT_VALUE_REFERENCE macro) of any type, excepting pointers or reference to non-static member functions or class data; 
+pointer or function pointer or C++ reference or C++ right value reference(enabled by defining ENABLE_RIGHT_VALUE_REFERENCE macro) of any type, excepting pointers or reference to non-static member functions or class data; 
 const or volatile modified type of all previous type;
 are **"basic_type"**.
 
