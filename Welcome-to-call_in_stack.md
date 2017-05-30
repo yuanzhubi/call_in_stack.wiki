@@ -1,4 +1,4 @@
-https://github.com/yuanzhubi/call_in_stack/issues/1 Here is another English introduction.
+https://github.com/yuanzhubi/call_in_stack/issues/1 Here is another English introduction.（这里有个略高阶一点的英文介绍，注意不要错过回复2.）
 
 Coroutines programming is now widely used now in network programming. It reduces the complexity of non-blocking I/O multiplexing. Stackful coroutines enable you writing non-blocking network server like blocking network server. See [libgo](https://github.com/yyzybb537/libgo),[libco](https://github.com/Tencent/libco)
 
